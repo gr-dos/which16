@@ -26,10 +26,20 @@ the new release's (its `.sha256` asset), both in the same change
     make                         # fetches libc16 if needed, builds which.exe
     make LIBC16_ROOT=../libc16   # or use a built local libc16 checkout
     make test                    # runs tests/run.sh under DOSBox-X
+    make test-grdos              # runs tests/grdos.sh on GR-DOS in QEMU
     make clean
 
 The tests need `dosbox-x` on the host (override with `DOSBOX=`); set
 `KEEP=1` to keep the work directory.
+
+DOSBox-X emulates DOS, and accepts paths that a real DOS does not. So
+`make test-grdos` runs the lookup cases again, with `which.exe` and
+`which.com`, on a real DOS kernel: the
+[GR-DOS](https://github.com/gr-dos/gr-dos) 0.06 release's 1.44 MB floppy
+(MS-DOS 4.00's kernel and `COMMAND.COM`), pinned by SHA-256 in
+`tests/grdos.sh`, downloaded once into `build/grdos` and booted in
+QEMU. It needs `qemu-system-i386` (override with `QEMU=`), `mtools` and
+`nasm`.
 
 `make asm` builds `which.com`, an 8086 assembly version of the same
 program (needs `nasm`). `make test-asm` runs the tests on it and
@@ -110,6 +120,8 @@ appears twice (or is also the current directory) is searched only once.
 - `scripts/fetch-libc16`: fetches and builds the pinned libc16
 - `VERSION`: the version, compiled in and printed by `--version`
 - `tests/run.sh`: the test suite, run under DOSBox-X by `make test`
+- `tests/grdos.sh`: the lookup tests on GR-DOS in QEMU, run by
+  `make test-grdos`
 - `which.asm`, `tests/compare.sh`, `tests/heap.sh`, `ASM.md`: the assembly
   experiment
 - `.github/workflows/ci.yml`: build and test both versions on PRs and

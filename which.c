@@ -161,7 +161,8 @@ static int search_dir(const char *dir, const char *base)
     if (strlen(dir) + strlen(base) + 6 > sizeof pat)
         return 0;
     strcpy(pat, dir);
-    strcat(pat, "\\");
+    if (pat[strlen(pat) - 1] != '\\')     /* a root ends in one, and DOS */
+        strcat(pat, "\\");                /* does not accept two */
     strcat(pat, base);
     if (strchr(base, '.') != NULL) {
         if (_dos_findfirst(pat, ATTRS, &f) == 0)

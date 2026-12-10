@@ -600,13 +600,17 @@ search_dir:
         xor     ax, ax
         ret
 
-; DI = pat with "dir\" in it, at the end.
+; DI = pat with "dir\" in it, at the end.  A root already ends in a
+; backslash, and DOS does not accept two.
 pat_dir:
         mov     di, pat
         mov     si, [s_dir]
         call    stpcpy
         mov     al, '\'
+        cmp     [di - 1], al
+        je      .ret
         stosb
+.ret:
         ret
 
 ;
