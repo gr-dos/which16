@@ -10,12 +10,12 @@ are the specification for the assembly version.
 
 | Build | Format | Bytes | vs C |
 | --- | --- | ---: | ---: |
-| `which.exe`, Open Watcom with libc16 (default) | `.EXE` | 4,252 | — |
-| **`which.com`, NASM** | `.COM` | **2,545** | **−40.1%** |
-| `which.exe` with Open Watcom 2.0's own runtime (before libc16) | `.EXE` | 13,220 | +211% |
-| `whichsc.exe`, Smaller C 1.0.2, 8086 (PR #3) | `.EXE` | 13,598 | +220% |
+| `which.exe`, Open Watcom with libc16 (default) | `.EXE` | 4,270 | — |
+| **`which.com`, NASM** | `.COM` | **2,549** | **−40.3%** |
+| `which.exe` with Open Watcom 2.0's own runtime (before libc16) | `.EXE` | 13,220 | +210% |
+| `whichsc.exe`, Smaller C 1.0.2, 8086 (PR #3) | `.EXE` | 13,598 | +218% |
 
-The `.COM` file is 1,724 bytes of code and 821 bytes of data. More than
+The `.COM` file is 1,728 bytes of code and 821 bytes of data. More than
 half of the data (about 600 bytes) is the `--help` text.
 
 Space taken on disk, in FAT clusters:
@@ -34,9 +34,9 @@ of `which`. Before libc16 it saved 10.
 
 | | `which.exe` (libc16) | `which.com` |
 | --- | ---: | ---: |
-| needed to load and run | about 7.1 KB (PSP 256 + image 4,204 + 2,768 minimum allocation) | about 4.8 KB |
+| needed to load and run | about 7.1 KB (PSP 256 + image 4,222 + 2,768 minimum allocation) | about 4.8 KB |
 
-The `.COM` uses its 256-byte PSP, the 2,545-byte image, 1,585 bytes of
+The `.COM` uses its 256-byte PSP, the 2,549-byte image, 1,585 bytes of
 uninitialised data (buffers and variables), and a 512-byte stack. On
 top of that is a small heap, which holds a copy of `PATH` and the
 deduplicated directories. With an ordinary `PATH` that is a few
@@ -74,6 +74,7 @@ does not matter for a utility that does not stay resident.
 | `tests/run.sh` (102 checks, the existing suite) | 102 passed |
 | `tests/compare.sh` (83 steps, run once normally and once under DOS 2.11) | 166 passed |
 | `tests/heap.sh` (12 checks, running out of heap) | 12 passed |
+| `tests/grdos.sh` (59 checks, the lookup on GR-DOS in QEMU) | 59 passed |
 
 `tests/compare.sh` is new. It runs the same commands with the C build
 and the assembly build in the same fixture, and requires the
@@ -94,6 +95,13 @@ to be the same. It covers what `run.sh` does not:
   `-`, `--`, repeated and combined options, and `--help`, `--version`
   and bad options before or after names;
 - every `--help` and `--version` output, compared in full.
+
+`tests/grdos.sh` runs the lookup cases on a real DOS kernel (GR-DOS,
+which is MS-DOS 4.00's, booted in QEMU), for each build. DOSBox-X
+accepts a path with two backslashes together, such as `C:\\FOO.COM`,
+and a real DOS does not. Both builds once made such a path for a
+directory that is a root, and so found nothing there, which only this
+test shows: 25 of its checks fail on those builds.
 
 The harness has been checked to catch a difference: a build with a
 different version fails the four `--version` steps.
@@ -122,6 +130,7 @@ and `NAME: not found`.
     make test-asm     # tests/run.sh on which.com, then tests/compare.sh
                       # against which.exe (so it needs libc16 too),
                       # then tests/heap.sh on which-heap.com
+    make test-grdos   # tests/grdos.sh on which.exe and which.com
 
 Tools, as tested:
 
@@ -129,6 +138,7 @@ Tools, as tested:
 | --- | --- |
 | NASM | 3.01 (any NASM 2.x that supports `-f bin` should do) |
 | DOSBox-X | 2026.01.02, for the tests |
+| QEMU and mtools | for `tests/grdos.sh`, with the GR-DOS 0.06 floppy it pins |
 | libc16 | the revision pinned in `scripts/fetch-libc16`, with its Open Watcom snapshot, for `which.exe`, which `compare.sh` uses as the reference |
 
 Build flags: `nasm -f bin -DVERSION="<VERSION>" -o which.com which.asm`.
@@ -163,7 +173,7 @@ The assembly version is a separate implementation, written from
 
 ## Maintenance cost
 
-`which.asm` is 1,029 lines, against 297 lines of C. Every change in behaviour has to be made twice, in C and in
+`which.asm` is 1,055 lines, against 298 lines of C. Every change in behaviour has to be made twice, in C and in
 assembly, and the assembly is harder to review. `tests/compare.sh`
 reduces the risk: any difference in output or exit status for the
 cases it covers fails the test. Still, a new feature needs both its

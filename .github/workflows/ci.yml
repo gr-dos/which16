@@ -18,10 +18,10 @@ jobs:
           path: build/tools
           key: libc16-tools-ubuntu-24.04-${{ hashFiles('scripts/fetch-libc16') }}
 
-      - name: Install DOSBox-X and NASM
+      - name: Install DOSBox-X, NASM, QEMU and mtools
         run: |
           sudo apt-get update
-          sudo apt-get install -y dosbox-x nasm
+          sudo apt-get install -y dosbox-x nasm qemu-system-x86 mtools
 
       - name: Build
         run: make
@@ -34,3 +34,7 @@ jobs:
 
       - name: Test assembly version
         run: make test-asm
+
+      # Both builds on a real DOS kernel, which DOSBox-X is not.
+      - name: Test on GR-DOS
+        run: make test-grdos

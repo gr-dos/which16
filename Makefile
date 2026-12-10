@@ -9,6 +9,8 @@
 #
 # Optionally, build which.com from 8086 assembly instead (see ASM.md).
 #   make asm
+#
+#   make test-grdos              test both on GR-DOS itself, booted in QEMU
 
 LIBC16_ROOT ?= build/libc16
 # A release tree, or a checkout, whose make stages the same layout in
@@ -66,7 +68,13 @@ test-asm: which.com which.exe which-heap.com
 	sh tests/compare.sh which.exe which.com
 	sh tests/heap.sh which-heap.com
 
+# Both builds on a real DOS kernel.  Not part of make test: it
+# downloads a GR-DOS release into build/grdos and needs QEMU and mtools.
+test-grdos: which.exe which.com
+	sh tests/grdos.sh $(CURDIR)/which.exe
+	sh tests/grdos.sh $(CURDIR)/which.com
+
 clean:
 	rm -f *.o *.obj *.err *.map which.exe which.com which-heap.com
 
-.PHONY: test asm test-asm clean
+.PHONY: test asm test-asm test-grdos clean
